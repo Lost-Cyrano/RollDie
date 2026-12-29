@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f1e8;
+            font-family: sans-serif;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .dice-container {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .die {
+            width: 140px;
+            height: 140px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.12),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.06);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 16px;
+            gap: 6px;
+            transition: transform 0.15s ease;
+        }
+
+        .die.rolling {
+            animation: shake 0.4s ease infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-12deg) scale(1.05); }
+            50% { transform: rotate(0deg) scale(0.98); }
+            75% { transform: rotate(12deg) scale(1.05); }
+        }
+
+        .pip {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .face-1 .pip:nth-child(5),
+        .face-2 .pip:nth-child(1),
+        .face-2 .pip:nth-child(9),
+        .face-3 .pip:nth-child(1),
+        .face-3 .pip:nth-child(5),
+        .face-3 .pip:nth-child(9),
+        .face-4 .pip:nth-child(1),
+        .face-4 .pip:nth-child(3),
+        .face-4 .pip:nth-child(7),
+        .face-4 .pip:nth-child(9),
+        .face-5 .pip:nth-child(1),
+        .face-5 .pip:nth-child(3),
+        .face-5 .pip:nth-child(5),
+        .face-5 .pip:nth-child(7),
+        .face-5 .pip:nth-child(9),
+        .face-6 .pip:nth-child(1),
+        .face-6 .pip:nth-child(3),
+        .face-6 .pip:nth-child(4),
+        .face-6 .pip:nth-child(6),
+        .face-6 .pip:nth-child(7),
+        .face-6 .pip:nth-child(9) {
+            background: #2b2b2b;
+        }
+
+        @media (max-width: 600px) {
+            .die {
+                width: 110px;
+                height: 110px;
+                padding: 13px;
+            }
+            .dice-container {
+                gap: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dice-container">
+        <div class="die" id="die1">
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+        </div>
+        <div class="die" id="die2">
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+        </div>
+    </div>
+
+    <script>
+        function rollDie() {
+            const array = new Uint32Array(1);
+            const limit = Math.floor((0xFFFFFFFF + 1) / 6) * 6;
+            let value;
+            do {
+                crypto.getRandomValues(array);
+                value = array[0];
+            } while (value >= limit);
+            return (value % 6) + 1;
+        }
+
+        function setDieFace(dieElement, faceValue) {
+            dieElement.className = 'die face-' + faceValue;
+        }
+
+        let rolling = false;
+
+        function roll() {
+            if (rolling) return;
+            rolling = true;
+
+            const die1 = document.getElementById('die1');
+            const die2 = document.getElementById('die2');
+
+            die1.classList.add('rolling');
+            die2.classList.add('rolling');
+
+            let steps = 0;
+            const maxSteps = 10;
+            const interval = setInterval(() => {
+                setDieFace(die1, rollDie());
+                setDieFace(die2, rollDie());
+                steps++;
+                if (steps >= maxSteps) {
+                    clearInterval(interval);
+                    setDieFace(die1, rollDie());
+                    setDieFace(die2, rollDie());
+                    die1.classList.remove('rolling');
+                    die2.classList.remove('rolling');
+                    rolling = false;
+                }
+            }, 50);
+        }
+
+        document.addEventListener('click', roll);
+        window.addEventListener('load', () => setTimeout(roll, 300));
+    </script>
+</body>
+</html>
